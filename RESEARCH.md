@@ -32,7 +32,7 @@ This is a purposive comparison. It does not establish market prevalence, prove n
 
 ## Annotated sources
 
-The numbering matches the PDF. Each entry separates what the source supports from the use proposed here.
+The numbering matches the PDF. The comparison uses the relevant sections or accessible extracts, including the indexed decision table for [12]. Publisher access to full documents may vary. Each entry separates what the source supports from the use proposed here.
 
 ### 01 · VEX working group
 
