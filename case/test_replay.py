@@ -1,7 +1,8 @@
 import copy
+from itertools import product
 import unittest
 
-from replay import DEMO, at, intervals, measures, series
+from replay import DEMO, at, comparison, delivered, intervals, measures, series, trace, variants
 
 
 class CollectionsCase(unittest.TestCase):
@@ -48,7 +49,8 @@ class CollectionsCase(unittest.TestCase):
         self.facts[0]["state"] = "affected"
         self.roster[-1]["complete"] = False
         report = at(self.data, 25)
-        self.assertEqual(report["outcome"], "affected")
+        self.assertEqual(report["outcome"], "escalate")
+        self.assertEqual(report["alerts"], ["A@7/c1"])
         self.assertEqual(report["members"]["R2@8/c2"], "unresolved")
         self.assertFalse(report["scope_complete"])
 
@@ -81,6 +83,89 @@ class CollectionsCase(unittest.TestCase):
         self.roster.pop()
         self.roster[-1]["eligible"].append("A@7/c1")
         self.assertEqual(at(self.data, 45)["outcome"], "hold")
+
+
+    def test_recipient_has_equal_total_and_different_minutes(self):
+        rows = list(trace(self.data))
+        report = comparison(self.data)
+        self.assertEqual((report["clear"], report["unsupported"], report["waiting"],
+                          report["disagreement"]), (40, 9, 9, 18))
+        mismatch = [r["minute"] for r in rows if r["recipient"] != r["record"]]
+        self.assertEqual(mismatch, list(range(20, 29)) + list(range(40, 49)))
+        self.assertEqual((rows[27]["record"], rows[27]["desk"], rows[27]["bulletin"]),
+                         (False, False, "DD-017"))
+
+    def test_decomposition(self):
+        rows = list(trace(self.data))
+        self.assertEqual(sum(r["recipient"] and r["desk"] and not r["record"] for r in rows), 5)
+        self.assertEqual(sum(r["recipient"] and not r["desk"] and not r["record"] for r in rows), 4)
+        self.assertEqual(sum(r["record"] and not r["desk"] and not r["recipient"] for r in rows), 2)
+        self.assertEqual(sum(r["record"] and r["desk"] and not r["recipient"] for r in rows), 7)
+
+    def test_control_variants(self):
+        results = []
+        for _, case in variants(self.data):
+            m = comparison(case)
+            results.append((measures(case)["reconstructed_support"], m["clear"],
+                            m["unsupported"], m["waiting"], m["stale_members_while_both_clear"]))
+        self.assertEqual(results, [(40,40,9,9,0), (40,43,5,2,0), (40,38,0,2,0), (60,40,0,20,9)])
+
+    def test_stale_member_despite_historical_support(self):
+        self.last["effective"] = 20
+        self.assertEqual([r["minute"] for r in trace(self.data) if r["wrong_members"]],
+                         list(range(20,29)))
+
+    def test_known_positive_and_other_unresolved_member(self):
+        self.facts[0]["state"] = "affected"
+        report = at(self.data, 25)
+        self.assertEqual(report["outcome"], "affected")
+        self.assertEqual(report["members"]["R2@8/c2"], "unresolved")
+
+    def test_disputed_scope_cannot_assign_affected_service(self):
+        self.facts[2]["state"] = "affected"
+        self.roster.append(dict(self.roster[0], effective=20, received=25))
+        report = at(self.data, 26)
+        self.assertFalse(report["scope_complete"])
+        self.assertEqual(report["outcome"], "escalate")
+        self.assertEqual(report["alerts"], ["R1@7/c1"])
+        self.assertEqual(comparison(self.data)["unknown_scope"], 40)
+
+    def test_delivery_is_independent(self):
+        self.data["bulletins"][1]["delivered"] = None
+        self.assertEqual(delivered(self.data, 38)["id"], "DD-017")
+        self.assertEqual(comparison(self.data)["unsupported"], 20)
+        self.assertEqual(measures(self.data)["desk_support"], 43)
+
+    def test_late_old_delivery_never_wins(self):
+        self.data["bulletins"][1]["delivered"] = 52
+        self.assertEqual(delivered(self.data, 55)["id"], "DD-018")
+
+    def test_latest_expiry_does_not_revive_prior_bulletin(self):
+        self.data["bulletins"][-1]["until"] = 50
+        self.assertIsNone(delivered(self.data, 50))
+
+    def test_exclusion_requires_a_reason(self):
+        self.last["reason"] = ""
+        self.assertEqual(at(self.data, 45)["outcome"], "hold")
+
+    def test_all_121_delivery_delay_pairs(self):
+        # Independent arithmetic oracle with two delivery delays from 0 to 10.
+        for correction, replacement in product(range(11), repeat=2):
+            self.data["bulletins"][1]["delivered"] = 25 + correction
+            self.data["bulletins"][2]["delivered"] = 42 + replacement
+            m = comparison(self.data)
+            self.assertEqual(m["unsupported"], 5 + correction)
+            self.assertEqual(m["waiting"], 2 + replacement)
+            self.assertEqual(m["clear"], 43 + correction - replacement)
+            self.assertEqual(m["disagreement"], 7 + correction + replacement)
+
+    def test_publication_records_have_valid_order_and_membership(self):
+        for notice in self.data["bulletins"]:
+            self.assertLessEqual(notice["effective"], notice["issued"])
+            self.assertLessEqual(notice["issued"], notice["delivered"])
+            desk = at(self.data, notice["issued"], as_of=notice["issued"])
+            self.assertEqual(set(desk["members"]), set(notice["eligible"]))
+            self.assertEqual(desk["outcome"] == "supported", notice["status"] == "clear")
 
 
 if __name__ == "__main__":

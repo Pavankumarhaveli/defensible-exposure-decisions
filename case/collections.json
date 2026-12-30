@@ -15,7 +15,8 @@
         "A@7/c1",
         "B@7/c1",
         "R1@7/c1"
-      ]
+      ],
+      "revision": "CH-01"
     },
     {
       "effective": 20,
@@ -26,7 +27,8 @@
         "A@7/c1",
         "B@7/c1",
         "R2@8/c2"
-      ]
+      ],
+      "revision": "CH-02"
     }
   ],
   "evidence": [
@@ -69,6 +71,64 @@
       "received": 42,
       "until": 60,
       "reason": "Verified image manifest excludes the optional parser and the loader is sealed."
+    }
+  ],
+  "recipient": "Collections duty manager",
+  "bulletins": [
+    {
+      "sequence": 1,
+      "id": "DD-017",
+      "status": "clear",
+      "effective": 0,
+      "issued": 0,
+      "delivered": 0,
+      "until": 60,
+      "eligible": [
+        "A@7/c1",
+        "B@7/c1",
+        "R1@7/c1"
+      ],
+      "sources": [
+        "E1",
+        "E2",
+        "E3"
+      ]
+    },
+    {
+      "sequence": 2,
+      "id": "DD-017-W",
+      "status": "hold",
+      "effective": 20,
+      "issued": 25,
+      "delivered": 29,
+      "until": 60,
+      "eligible": [
+        "A@7/c1",
+        "B@7/c1",
+        "R2@8/c2"
+      ],
+      "sources": [
+        "CH-02"
+      ]
+    },
+    {
+      "sequence": 3,
+      "id": "DD-018",
+      "status": "clear",
+      "effective": 40,
+      "issued": 42,
+      "delivered": 49,
+      "until": 60,
+      "eligible": [
+        "A@7/c1",
+        "B@7/c1",
+        "R2@8/c2"
+      ],
+      "sources": [
+        "E1",
+        "E2",
+        "E4"
+      ]
     }
   ]
 }

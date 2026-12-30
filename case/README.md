@@ -10,25 +10,35 @@ The [case file](collections.json) represents one invented service and one fictio
 - An assessment states its own period of coverage. `effective` is the first minute covered and `until` is the first minute outside coverage. `received` is when the desk could use it. A later observation cannot establish earlier coverage by itself.
 - The team is assumed to receive validated, complete change history after the exercise. During the exercise the desk cannot see an unreported change. A known interruption must be represented with an incomplete roster revision.
 
-## Compare the same rule twice
+## Reconstruct three histories
 
-| Minutes | Eligible standby after reconstruction | Standby known to the desk | Full record | Desk record |
-| --- | --- | --- | --- | --- |
-| 0–20 | R1 | R1 | Supported | Supported |
-| 20–25 | R2 | R1 | Hold | Supported |
-| 25–40 | R2 | R2 | Hold | Hold |
-| 40–42 | R2 | R2 | Supported | Hold |
-| 42–60 | R2 | R2 | Supported | Supported |
+The original decision, withdrawal and replacement have separate issue and delivery times. A bulletin takes effect at one endpoint on delivery. A higher sequence supersedes the current version. Expired or missing messages cannot create a clearance. Delivery to a channel never proves a person read or acted on it.
 
-The desk calculation at each minute uses only entries received through that minute. Reconstruction uses the complete file while respecting effective times. The difference between these series identifies five unsupported minutes and two minutes of delayed resumption. The 20-minute gap in reconstructed coverage is a different measure.
+| Minutes | Full record | Desk | Delivered bulletin |
+| --- | --- | --- | --- |
+| 0–20 | Supported | Supported | DD-017 · clear |
+| 20–25 | Hold | Supported | DD-017 · clear |
+| 25–29 | Hold | Hold | DD-017 · clear |
+| 29–40 | Hold | Hold | DD-017-W · hold |
+| 40–42 | Supported | Hold | DD-017-W · hold |
+| 42–49 | Supported | Supported | DD-017-W · hold |
+| 49–60 | Supported | Supported | DD-018 · clear |
+
+The desk uses only entries received through each minute. Reconstruction uses the complete file, respecting effective times. The endpoint displays the latest delivered status. The full record supports 40 minutes. The desk supports 43. The endpoint displays a clearance for 40. The first and last totals conceal 18 minutes of disagreement.
+
+## Run the checks
+
+From the repository root with Python 3.12, run `python case/replay.py` for the three histories and four variants. Add `--csv` to print the minute ledger. Use `--input path/to/copy.json` to vary timings in a copy of this fixture. The counterfactuals depend on its record order and identities. The script is an illustration for this specific service, not a general file validator.
+
+For reconstructed supported minute set R and recipient clear set C, count C minus R as unsupported, and R minus C as waiting. Disagreement is their sum. A missing roster contributes to unknown scope, which can overlap unsupported minutes. Report it separately. If both display a positive result, also compare the exact member sets.
 
 ## Interpret the results
 
 - **Supported** requires a complete, non-empty roster and an exact exclusion for each member.
 - **Hold** identifies uncertainty in membership or missing assessment evidence.
-- **Affected** preserves a positive result on a listed member, including when another member is unresolved. **Escalate** flags conflicting evidence that includes a positive result. Inspect the member map alongside the service label.
+- **Affected** records a positive member of a credible roster, including when another member is unresolved. **Escalate** flags conflicting positive evidence or a positive on a disputed roster. Inspect the member map alongside the service label.
 - **Remediated/mixed** preserves a verified correction where all other members are fixed or excluded.
 
-Unknown scope or a positive conflict blocks a service-wide exclusion. When the scope disappears, this example cannot retain a bank’s outstanding incident history. Track that separately. It also does not model independent authentication, source withdrawals, approval delays, probabilistic coverage or sub-minute changes. A real system needs those controls and a record of decisions actually communicated.
+Unknown scope or a positive conflict blocks a service-wide exclusion. When the scope disappears, this example cannot retain a bank’s outstanding incident history. Track that separately. It also omits independent authentication, evidence revocation, probabilistic coverage and sub-minute changes. The supplied notices assume immediate approval on the desk’s status change. A real system needs those controls and a record of decisions actually communicated.
 
 The simple count on page 2 intentionally compares prior assessments on file at minute 25 with current headcount. It is a constructed comparison, unrelated to any vendor’s dashboard or measured bank performance.
