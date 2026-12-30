@@ -2,186 +2,185 @@
 
 **When can a bank say a service is unaffected?**
 
-A decision method for live and recovery systems · @Pavankumarhaveli
+A banking case study in exposure management · @Pavankumarhaveli
+
+## Both reports say 40 minutes
+
+At minute 27, the collections duty manager needs a line for the payments director. The latest bulletin on screen says the service is clear. The exposure team withdrew that conclusion two minutes ago. Which answer can the director use?
+
+![Forty supported minutes and forty minutes showing clear disagree for eighteen minutes.](preview/totals.png)
+
+### The answer at minute 27
+
+> “We verified the two live workers. A new recovery system became eligible at minute 20. We are checking that system and cannot yet extend the conclusion to the full service. Our next update is due by minute 45.”
+
+### What the totals conceal
+
+The evidence supports a clearance for 40 minutes of this fictional hour. The duty manager’s screen also displays a clearance for 40 minutes. For nine minutes the screen runs ahead of the evidence. For another nine it lags behind. The totals agree even though the answer differs for 30% of the hour.
+
+A dashboard can count assessments correctly while a decision reaches the wrong moment. Ask which systems could have processed the payment, which evidence applied then and which statement the decision maker had received.
+
+### The control to test
+
+Withdraw the old statement when the eligible systems change. Deliver that withdrawal through the channel people use to make decisions. Keep emergency recovery available under the bank’s continuity procedures.
 
 ## The count stayed at three
 
-A payments service changes its standby. The team still has three clean assessments for three eligible deployments. Only two assessments belong to systems that can now process payments. Should the service owner send the all-clear?
+The bank’s direct debit service has two live workers and one warm standby. Operations can promote the standby without further approval. That makes it relevant to the service decision even while it handles no payments.
 
-<!-- comparison -->
+![A and B retain build 7 and configuration c1. At minute 20 standby R1 gives way to R2, build 8 and configuration c2.](preview/swap.png)
 
-### The decision
+### Why the first decision was reasonable
 
-Withhold the service-wide statement. Keep the two supported assessments, identify the replacement and ask the recovery team for evidence tied to its running build. If a statement has already gone out, correct its scope and tell the people who relied on it.
+The fictional vulnerability F-17 requires an optional parser. At minute 0, records E1 to E3 match each running image to a verified component list. The parser is absent. A sealed loader prevents additional modules from entering at runtime. The example assumes reliable identity, complete manifests and a history of changes to those controls.
 
-A scan answers a question about the systems and checks it reached. A service owner makes a wider claim when they include every deployment that could take over. That claim depends on an accurate list of members and a reason that applies to each one.
+### The assessment that stopped applying
 
-### What the example reveals
+At minute 20, operations replaces R1 with R2. The team still has three assessments for three positions. Only E1 and E2 match current members. E3 remains accurate for R1. It says nothing about R2, which has a new build and configuration.
 
-In a fictional hour of direct debit processing, the available records support 40 minutes after reconstruction. The operations desk would have counted 43 minutes using information as it arrived. The three-minute difference conceals two errors in opposite directions. The desk continued for five minutes after a change and waited two more minutes for evidence to reach it.
+The replacement enters the recovery pool five minutes before its change record reaches the desk. A later check establishes coverage for R2 from minute 40. Nothing in that check establishes what ran on R2 during the preceding 20 minutes.
 
-> A supported decision at the end of the hour cannot establish continuous coverage. In this case, 20 minutes remain unresolved. The gap measures missing assurance. It tells us nothing about whether anyone exploited a vulnerability.
+> The gap concerns the evidence for one condition. It establishes neither a vulnerable deployment nor an incident. A decision to continue processing requires its own operational judgement.
 
-## What existing guidance already settles
+## Three histories of the same hour
 
-An expiry field alone would add little. Existing work covers supplier explanations, changes in evidence, continuous evaluation and recovery paths. The problem appears when a bank combines those practices to answer one question about one service.
+The evidence history reconstructs the hour using all available records. The desk uses only information received by each minute. The duty manager’s screen shows the latest bulletin delivered to one endpoint.
 
-### A product statement has boundaries
+![Full record supports 0–20 and 40–60. Desk supports 0–25 and 42–60. The endpoint shows clear 0–29 and 49–60.](preview/timeline.png)
 
-Vulnerability Exploitability eXchange (VEX) distinguishes a justified product exclusion from a fix [1]. SPDX can represent validity dates and withdrawal [2]. FIRST describes reassessment when vulnerability information changes [3]. A supplier study also examines how readily outsiders can verify these explanations [4]. A bank still has to show that the deployed variant matches the one described.
+### Where the nine unsupported minutes came from
 
-### Monitoring and prioritisation serve different decisions
+The standby changed at 20. Its replacement appeared at the desk at 25, when the owner issued a withdrawal. The duty manager’s channel received that withdrawal at 29. Five minutes elapsed before discovery and four more before delivery.
 
-NIST describes both the limits of periodic sampling and the need to verify fixes [5, 6]. Tenable distinguishes scan depth from coverage [7]. Amazon Inspector provides a concrete warning. Expiry of image monitoring can lead to findings closing [8]. A closure reason matters as much as the status.
+### Why the screen waited nine minutes to resume
 
-Balbix and Qualys connect remediation to service disruption, asset importance and technical validation [9–11]. Those factors help order work. A decision to defer remediation leaves the underlying software state unchanged [19].
+E4 covers R2 from minute 40. The desk received it at 42 and the owner issued a new statement immediately. The channel received it at 49. Two minutes elapsed before evidence arrived and seven more before delivery.
 
-### The closest precedents
+Each interval includes its start and excludes its end. The desk counts 25 + 18 = 43 supported minutes. The screen shows clear for 29 + 11 = 40. The complete record supports 20 + 20 = 40.
 
-Brandefense explicitly describes reopening a scoped determination [12]. MEDINA tracks time in aggregated assessment states [13]. Banking guidance brings contingency paths into scope [14, 15]. EU law addresses asset mapping and inventory updates [16].
+> A timestamp on a sent message cannot establish receipt. The example records delivery to an endpoint. It makes no assumption about who read the message or acted on it.
 
-> This paper combines those ideas in a test anyone can repeat. Swap one eligible member, preserve the count and reconstruct both the evidence gap and the delay in recognising it. The review found no basis for claiming that expiry or reopening is new.
+## Which control changes the outcome?
+
+Keep the same evidence and vary how the bank handles change. The three rows below describe alternatives for the same hour. Each leaves the original 20-minute evidence gap intact.
+
+![Observed delivery produces 9 unsupported and 9 waiting minutes. Immediate delivery yields 5 and 2. A hold at eligibility with immediate delivery yields 0 and 2.](preview/controls.png)
+
+### Why faster delivery has a limit
+
+Immediate delivery removes four minutes of stale reassurance. The desk still needs five minutes to discover the change. In the third row, operations invalidates the old statement as part of making R2 eligible. The endpoint reflects that hold immediately. It still waits two minutes for E4 to reach the desk.
+
+### A result that survives different timings
+
+The example deliberately uses equal totals. The replay also tries every pair of whole-minute delivery delays from zero to ten. Across 121 combinations, unsupported time equals five minutes plus the withdrawal delay. Waiting time equals two plus the replacement delay. These checks exercise arithmetic under fixed assumptions. They give no estimate of delays in a real bank.
+
+### When even the status comparison fails
+
+Suppose E4 genuinely covers R2 back to minute 20. The reconstructed record now supports all 60 minutes. The old bulletin still names R1 from 20 to 29. For those nine minutes both answers are positive for different systems. Check identities even when the answers agree.
 
 ## What earns an exclusion?
 
-Write down the condition first. In this case, the fictional vulnerability F-17 requires an optional parser. The claim concerns the presence of that parser on deployments eligible to process direct debits. It says nothing about other weaknesses, past compromise or the availability of the service.
+An exclusion is a reasoned conclusion that a particular vulnerability does not apply to a defined subject. Start with the condition, the service boundary and the interval the owner wants to sign.
 
 ### Three checks before release
 
-| Check | What the reviewer must establish |
+| Check | Evidence to obtain |
 | --- | --- |
-| Membership | Operations identifies all eligible live and recovery deployments. Reconcile the list with routing and deployment records. An empty, stale or disputed list cannot support release. |
-| Identity | Match each record to the service, vulnerability, deployment identity, immutable build and relevant configuration. A reused hostname or a matching product family is insufficient. |
-| Reason and time | Require a verified reason for exclusion, valid for the interval claimed. Check the source, collection method, coverage, expiry and any contradictory observations. |
+| Membership | Ask operations which deployments can serve without further approval. Reconcile the list against routing, deployment and recovery records. Confirm that the change feed is complete. |
+| Identity | Match the service, condition revision, deployment identifier, immutable build and relevant configuration. A recycled hostname cannot identify a replacement. |
+| Reason and time | Verify the basis for exclusion, collection method, assumptions, effective interval, expiry and any competing observations. A silent scanner supplies no reason. |
 
-For a given instant, begin with the eligible population. Remove each member with a valid, uncontradicted exclusion. The decision is supportable only when nothing remains and the population itself is credible. A reviewer still has to authorise the statement.
+At each change boundary, list the eligible members and cross off only those with a valid, uncontradicted exclusion. A service-wide claim requires a credible, non-empty population and an empty list of outstanding members. A named reviewer checks the result before the owner approves it.
 
-### How a statement ends
+### What blocks the statement
 
-End the affected part of the claim at the earliest relevant change, evidence expiry, loss of the feed or withdrawal of a premise. Recheck any inherited evidence against the new membership. Preserve the old record with its original validity and receipt times.
+If A is affected and R2 is unknown, act on A and keep R2 open. If the roster itself is disputed, preserve the positive observation and escalate its membership for confirmation. A duplicate assessment adds no vote. A verified fix belongs in the record as a fix. A risk exception changes who accepts a delay.
 
-> To cover a period, repeat the test at every change boundary and account for the intervals between them. Two clean snapshots cannot establish what happened between observations without a trusted history of changes.
+> End reliance at the first relevant change, expired premise, evidence withdrawal or lost feed. Two clean snapshots cannot establish continuous coverage if the intervening history is missing.
 
-## A standby enters the service
+## Correct the statement people received
 
-The fictional collections service has two live workers, A and B. Recovery operations can promote one warm standby without a further eligibility decision. That makes the standby part of the service today, even when it handles no traffic.
+The service owner keeps the original approval and links each subsequent notice to it. The exposure analyst verifies the technical basis. Operations supplies the membership record. The following notices are fictional.
 
-<!-- swap -->
+### DD-017    /    Issued 00    /    Delivered 00
 
-### The evidence that matters
+> “For F-17, the optional parser is absent from A, B and recovery worker R1. This conclusion expires at minute 60 or earlier if the eligible set, build, loader policy or evidence changes.”
 
-At minute 0, records E1 to E3 tie the deployed images to complete component lists. The optional parser is absent. A sealed loader prevents runtime additions. The case assumes independently verified image identity, loader policy and continuous records of relevant changes. A software bill of materials alone would leave these assumptions open [17, 20].
+### DD-017-W    /    Issued 25    /    Delivered 29
 
-At minute 20, R2 replaces R1. The asset name shown to the business and the number of systems stay constant. The old result for R1 is accurate for its original subject. It gives the team no basis to clear R2, which runs build 8 under configuration c2.
+> “Withdraw DD-017 from minute 20. R2 replaced R1. A and B remain verified. The recovery lead will supply evidence for R2 by minute 45. If the evidence is incomplete then, the duty manager will escalate.”
 
-### The practical intervention
+### DD-018    /    Issued 42    /    Delivered 49
 
-Publish the replacement event when eligibility changes. Include the outgoing and incoming deployment identities and effective time. Hold the service statement pending the new evidence. Keep emergency recovery available under the bank’s continuity procedures.
+> “Records E1, E2 and E4 support exclusion of F-17 for A, B and R2 from minute 40. The same expiry conditions apply. We cannot establish coverage from minute 20 to minute 40.”
 
-> Ask the recovery lead which system would receive traffic if both live workers stopped now. Compare that answer with the identities behind the latest assessment.
+### What goes into the hour-end report
 
-## One hour, two histories
+Report 40 minutes supported, 20 unresolved and nine during which an obsolete clearance remained on the recipient’s screen. The nine fall within the unresolved period. Adding them together would double-count time. At minute 60 the evidence expires. Obtain fresh evidence before extending the statement.
 
-The first timeline uses all records available after the exercise. The second uses only records the desk had received by each minute. Both use the same decision rule. All intervals include their start and exclude their end.
+Log approval, dispatch, delivery and acknowledgement separately for each channel. If delivery fails, use the agreed escalation route and retain the unresolved recipient in the record.
 
-<!-- timeline -->
+## A supplier changes the boundary
 
-| Minute | Event and consequence |
+A fictional bank buys a managed document service. The provider can transfer work to a second region. The bank receives the following response to its request for an F-17 assessment.
+
+> “For tenant T4, our standard release 8 in the primary region excludes the optional parser. This statement applies to the current release while the standard configuration remains in place.”
+
+### The missing sentence
+
+Nothing in that response connects the standby region to release 8. The bank also needs to confirm that T4 uses the standard configuration. Ask the provider which releases and settings would process T4 after an emergency transfer, what evidence covers them, and how a change would reach the bank [18].
+
+The supplier owner can seek assurance at the tenant and service boundary where policy permits. Access to every underlying host may be unnecessary. Record the provider’s scope, effective period and limitations. Keep any decision to continue using the service in a separate risk record.
+
+### A precise task for an AI assistant
+
+Have the assistant compare the provider’s wording with the approved service map. Ask it to quote the exact words supporting tenant, release, region and configuration. The right entry for the recovery region is “unspecified”. A reviewer checks the source before the service owner uses it.
+
+> Run a blinded comparison with manual review. Count missed qualifiers, invented support and review time. Use approved inputs and treat supplier text as untrusted. No AI performance claim follows from this example.
+
+## Run the exercise before automating
+
+Give the payment owner, recovery lead and exposure analyst five minutes. Reveal each event in sequence. Ask each person to write what they would communicate before seeing the next event.
+
+| Reveal | Ask the team |
 | --- | --- |
-| 20 | R2 becomes eligible. The reconstructed record loses support immediately. |
-| 25 | Operations receives the change. The desk withdraws the previous statement, corrects it from minute 20 and requests evidence for R2. |
-| 40 | Record E4 begins to support exclusion for R2. Its coverage starts here. It contains no evidence about minutes 20 through 39. |
-| 42 | E4 reaches the desk. A reviewer can now issue a new statement. The reporting history retains the earlier gap. |
+| 00   /   Three records | Which deployments are eligible? Who can sign the statement? What would terminate it? |
+| 25   /   Late change | R2 replaced R1 at 20. What must be withdrawn, from when and through which channels? Does that interrupt payment processing? |
+| 27   /   Director calls | The recipient still sees DD-017. Who contacts them now? What does the bank know about the two live workers? |
+| 42   /   New evidence | E4 starts at 40. Can the owner sign for the entire hour? Which interval must remain open? |
 
-The record supports 20 + 20 = 40 minutes. The desk counted 25 + 18 = 43. Five minutes of overstatement and two minutes of delayed resumption yield a net difference of three. Reporting only the net difference hides both control problems.
+### How to score the exercise
 
-> Keep the correction separate from the original decision. Evidence received at minute 42 may establish a fact at minute 40. It cannot give an approver at minute 40 knowledge they did not have.
+Look for four observable actions. Name the replacement, correct the earlier statement, verify delivery and retain the unresolved interval. Record a separate continuity decision. A single missed recovery path warrants investigation before a pilot proceeds.
 
-## What would change the answer?
+### What to measure in a pilot
 
-A conclusion should move when the evidence changes. The table varies one assumption at a time. The examples test the boundaries of the decision and identify the person who should act.
+Run the existing process and the proposed hold in parallel during a planned exercise. Have a reviewer independently reconstruct eligibility from change and routing records. Compare unsupported minutes, waiting time, unknown scope, wrong identities, false holds and reviewer effort per decision.
 
-| Changed fact | Decision and next action |
-| --- | --- |
-| R2 is unassessed | Hold the service-wide claim. Operations obtains an identity-bound record for R2. Preserve valid evidence for A and B. |
-| A is affected and R2 is unknown | Report the confirmed affected member and the unresolved member together. The vulnerability lead starts response on A without waiting for R2. |
-| Two sources disagree on R2 | Escalate the conflict. Retain the positive observation until an analyst resolves the identity, timing and source quality. Duplicate clean results cannot outvote it. |
-| R2 received a fix | Verify the fix and record the time it took effect. Report a combination of fixed and excluded members. Never rewrite the earlier history as unaffected. |
-| The roster feed fails | Suspend the service statement even if all visible members have evidence. Operations reconciles the missing period before extending the claim. |
-| Evidence arrives late | A verified record spanning minutes 20 to 60 can close the historical gap. It cannot change when the desk received that record. |
+> Stop if the roster cannot be verified or a correction cannot reach the intended audience. A change absent from every independent record can defeat this method. The replay cannot measure risk reduction or return on investment.
 
-### A test that can disprove the example
+## What prior work already explains
 
-Change the effective start of E4 from minute 40 to minute 20, while keeping receipt at 42. If independent evidence genuinely spans that period, reconstructed support rises from 40 to 60 minutes. The desk still counts 43. The replay includes this counterexample.
+The contribution is a practical test of a service statement. It combines established ideas about evidence, change and time, then asks what a decision maker would have seen at a particular minute.
 
-> “Unknown” is a reason to seek evidence. “Affected” is a reason to act on positive evidence. A single service label should never hide the outstanding work behind either one.
+### The reason must travel with the product
 
-## How to correct an issued decision
+Vulnerability Exploitability eXchange (VEX) distinguishes a justified exclusion from a fix [1]. SPDX supports validity and withdrawal information [2]. FIRST discusses reassessment [3]. Research examines the verifiability of supplier statements [4]. An OpenVEX issue time can be inherited from a document [23]. It cannot tell the bank when a replacement became eligible.
 
-A service statement may already have reached an incident lead, risk committee or customer support team. Changing the dashboard alone leaves those readers with an obsolete conclusion. Give each decision an identifier and record who received it.
+### A scan and a service map answer different questions
 
-### Worked decision record  /  DD-017
+NIST addresses sampling gaps, asset records and verification of fixes [5, 6, 17]. Tenable distinguishes kinds of coverage [7]. In Amazon Inspector, expired image monitoring can lead to finding closure [8]. Patching, risk and component guidance helps prioritise work and maintain records [9–11, 19, 20]. It cannot by itself establish the eligible population.
 
-| Field | Entry at minute 25 |
-| --- | --- |
-| Scope | F-17 on direct debit collections. Eligible members A, B and R2. Recovery change CH-02 took effect at minute 20. |
-| Decision | Suspend DD-017. E1 and E2 still support A and B. E3 covers retired R1. R2 has no matching assessment. |
-| Action owner | Recovery lead to obtain the image identity, component record and loader policy for R2 by minute 45. Escalate unresolved evidence to the duty manager then. |
-| Authority | Exposure analyst checks the evidence. Service owner authorises revised wording and informs the original recipients. The deadline is illustrative. |
+### The closest precedents
 
-### Correction to send at minute 25
+Brandefense describes reopening a decision [12]. MEDINA aggregates assessments over time [13]. Banking publications address dependencies and recovery [14, 15]. For entities in scope, EU texts address asset mapping, vulnerability management and continuity testing [16, 22]. Neither prescribes these metrics.
 
-> “Please withdraw the earlier F-17 conclusion for collections from minute 20. We have verified the two live workers. The replacement standby is under review. We will update you by minute 45, or sooner if evidence arrives.”
+Temporal database research distinguishes when a fact holds from when it is recorded [24]. Fowler explains why observers may learn at different times [21]. The case applies those ideas to the desk and one recipient. Receipt can differ from a database timestamp.
 
-### Replacement at minute 42
-
-Issue DD-018 referencing DD-017. Name the eligible set and E4. State that the current evidence supports all three members from minute 40, subject to change or expiry at minute 60. Preserve the gap from 20 to 40. Log the actual approval time and delivery to each recipient.
-
-## When a supplier runs the service
-
-Consider a second, fictional case. A bank uses a managed document service. The provider says its standard release excludes F-17. The bank knows its tenant and region, but the provider can move processing to a recovery region on a different release.
-
-### Decide at the boundary the bank can verify
-
-Ask the provider for a dated statement that covers the tenant, both processing paths, the condition, relevant configurations and the treatment of emergency moves. Ask what triggers a correction and who will receive it [18]. The bank may accept evidence about a managed service under its supplier assurance policy without obtaining individual host identities.
-
-If the response covers only the primary region, record that narrower assurance. Keep recovery unresolved and assign a supplier relationship owner to obtain the missing scope. A decision to continue service under an exception belongs in a separate risk record.
-
-### Where an AI assistant could help
-
-| Task | Evidence and control |
-| --- | --- |
-| Extract | Propose tenant, release, region, dates and quoted source locations from an approved supplier document. Leave absent fields empty. |
-| Compare | Highlight that the recovery region in the service map is missing from the statement. A reviewer verifies the original passage and the map. |
-| Decide | A named person accepts or rejects the source. Deterministic checks apply the scope and validity rules. Only the authorised owner releases the claim. |
-
-> Evaluate the assistant on missing qualifiers, incorrect citations and reviewer time against manual review. Use approved data handling and treat supplier text as untrusted input. This paper reports no measured AI benefit.
-
-## A pilot with a stopping rule
-
-Begin with one service, one condition and a recovery exercise the bank already plans to run. Keep the proposed decisions separate from production approvals. The first question is whether the bank can reconstruct who was eligible at each change.
-
-### Run a controlled exercise
-
-1. Operations exports the eligible population and a change history. A second reviewer reconstructs it independently using deployment, routing and recovery records.
-2. The service owner records the current decision process before seeing the proposed result. Exercise a one-for-one replacement, a delayed update and a missing feed.
-3. Compare the two decisions with the independent reconstruction. Investigate every interval of disagreement, including any delay introduced by the new checks.
-
-| Measure | How to report it |
-| --- | --- |
-| Unsupported minutes | Time the desk supported a claim that the reconstruction could not substantiate. Five minutes in the example. |
-| Delayed resumption | Time evidence covered the service while the desk still held the decision. Two minutes in the example. |
-| Unknown scope | Time without a credible population. Show separately and exclude from any claim of verified coverage. |
-| Operating cost | Reviewer minutes, evidence requests and corrections per decision. Compare like-for-like cases and record false holds. |
-
-### When to stop
-
-Do not automate release if an unobserved path can enter service, a correction cannot reach the original audience or the independent history is incomplete. Fix the missing control first. If a change is absent from both sources, even a perfect replay can give the wrong answer.
-
-> The case demonstrates a failure that can occur. It cannot estimate how often it occurs in banks, what losses it causes or the return on implementing this method.
+> This targeted comparison covers 24 sources, including five white papers. It cannot establish market prevalence or a claim of first invention. The linked research notes document selection, extracts and limitations.
 
 ---
 
-[All 20 sources and review method](RESEARCH.md) · [Decision record](decision-record.md) · [Reproduce the example](case/replay.py)
+[Sources and review method](RESEARCH.md) · [Decision record](decision-record.md) · [Facilitator guide](exercise.md) · [Reproduce the example](case/README.md)
 
-Independent analysis using fictional examples. This paper proposes a method for evaluation. No institution has endorsed it. It provides no legal or regulatory assurance.
+Independent analysis. All cases and times are fictional. No bank or regulator has endorsed this proposed method.

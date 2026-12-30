@@ -11,7 +11,7 @@ from reportlab.pdfgen import canvas
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "case"))
-from replay import DEMO, at, intervals, measures, series
+from replay import DEMO, comparison, intervals, measures, trace, variants
 
 URL = "https://github.com/Pavankumarhaveli/defensible-exposure-decisions"
 FONT = Path("/usr/share/fonts/truetype")
@@ -120,30 +120,29 @@ def cover():
     label("When can a bank say a service", M, 291, "Accent", 30, MINT)
     label("is unaffected?", M, 326, "Accent", 30, MINT)
     label("A decision method for live and recovery systems", M, 378, "Body", 14, LIGHT)
-    # Three membership tracks, with a broken recovery interval.
-    a, b = M + B/3, M + 2*B/3
-    for i, (name, y) in enumerate([("LIVE   A", 480), ("LIVE   B", 533), ("RECOVERY", 586)]):
-        label(name, M, y-14, "Black", 8.4, LIGHT)
-        if i < 2:
-            line(M,y,R,y,MINT,2)
-            for x in (M,a,b,R):
-                dot(x,y,5,MINT,NAVY)
-        else:
-            line(M,y,a,y,MINT,2)
-            line(a,y,b,y,WARM,1.6,True)
-            line(b,y,R,y,MINT,2)
-            for x in (M,R):
-                dot(x,y,5,MINT,NAVY)
-            for x in (a,b):
-                dot(x,y,7,WARM,NAVY)
-            label("EVIDENCE GAP", (a+b)/2, y+24, "Black", 9, WARM, "center")
-    label("R1", M, 610, "Strong", 10, WHITE)
-    label("R2", R, 610, "Strong", 10, WHITE, "right")
+    # Show exactly where the two outer histories differ.
+    rows = list(trace(DEMO))
+    for i, (key, name) in enumerate([("record","EVIDENCE"),("recipient","RECIPIENT")]):
+        yy = 477 + i*69
+        label(name, M, yy-13, "Black", 9, MINT)
+        label("40 MIN", R, yy-13, "Strong", 9, WHITE, "right")
+        for a,b,yes in intervals({r["minute"]: r[key] for r in rows}):
+            x, end = M+B*a/60, M+B*b/60
+            line(x, yy, end, yy, MINT if yes else "#6A8996", 3.2 if yes else 1.2, not yes)
+            dot(x,yy,5,MINT,NAVY)
+        dot(R,yy,5,MINT,NAVY)
+    for a,b,diff in intervals({r["minute"]: r["record"] != r["recipient"] for r in rows}):
+        if not diff:
+            continue
+        x, end = M+B*a/60, M+B*b/60
+        rect(x, 566, end-x, 4, WARM)
+        label(f"{b-a} min", (x+end)/2, 587, "Strong", 11, WARM, "center")
+    label("18 minutes of disagreement", M, 634, "Accent", 22, WARM)
     line(M,698,R,698,"#375563")
     label("A worked case in direct debit collections", M, 733, "Title", 20, WHITE)
     label("Independent analysis    /    Synthetic evidence", M, 760, "Body", 11, LIGHT)
     label("@Pavankumarhaveli", M, 799, "Strong", 10.5, MINT, link=URL)
-    label("PAPER    01", R, 799, "Black", 9, LIGHT, "right")
+    label("SECOND EDITION", R, 799, "Black", 9, LIGHT, "right")
     C.showPage()
 
 
@@ -160,20 +159,26 @@ def frame(n, topic, title):
     label(f"{n:02}    /    12", R, 810, "Black", 9, SLATE, "right")
 
 
-def comparison(y):
-    result = at(DEMO, 25, as_of=25)
-    count = sum(r["received"] <= 25 for r in DEMO["evidence"])
-    size = (B - 10) / 2
-    for i, (k, number, caption, colour, bg) in enumerate([
-            ("COUNT ONLY", count, "Prior assessments on file", LIGHT, NAVY),
-            ("IDENTITY CHECK", result["matched"], "Eligible deployments covered", TEAL, ICE)]):
-        x = M + i * (size + 10)
-        rect(x,y,size,105,bg)
-        label(k,x+16,y+21,"Black",9,colour)
-        label(f"{number} of {result['eligible']}",x+14,y+62,"Title",35,WHITE if not i else NAVY)
-        label(caption,x+16,y+86,"Strong",10.7,colour)
-    label("FIG. 1     /     At minute 25, one record still belongs to the retired standby.", M, y+123,
-          "Strong", 9.5, SLATE)
+CROPS = {}
+
+
+def totals(y):
+    stats = comparison(DEMO)
+    rec = measures(DEMO)["reconstructed_support"]
+    w = B/3
+    for i, (amount, head, desc) in enumerate([
+            (rec, "RECONSTRUCTED", "Evidence supports"),
+            (stats["clear"], "DELIVERED", "Screen shows clear"),
+            (stats["disagreement"], "DISAGREEMENT", "Different answers")]):
+        x = M+i*w
+        rect(x,y,w+.1,111,[NAVY,"#164456",WARM][i])
+        main, small = (WHITE,MINT) if i<2 else (NAVY,COPPER)
+        label(head,x+14,y+20,"Black",8.9,small)
+        label(str(amount),x+12,y+67,"Title",45,main)
+        label("min",x+65,y+65,"Strong",12,main)
+        label(desc,x+14,y+92,"Strong",11,main)
+    label("FIG. 1    /    One hour of direct debit collections. The exercise uses fictional records.",
+          M,y+128,"Strong",9.5,SLATE)
 
 
 def swap(y):
@@ -195,24 +200,61 @@ def swap(y):
 
 
 def timeline(y):
-    x0, span = M + 108, B-108
-    tick = lambda t: x0 + span * t / 60
+    rows = list(trace(DEMO))
+    x = M + 89
+    span = B - 125
+    def tick(t):
+        return x + span * t/60
     for t in range(0,61,10):
-        label(str(t),tick(t),y+12,"Strong",9,SLATE,"center")
-        line(tick(t),y+19,tick(t),y+101,RULE,.7)
-    for i, (name, desk) in enumerate([("Reconstructed",False),("Desk record",True)]):
-        yy = y + 26 + i*41
-        label(name,M,yy+18,"Strong",10.7,NAVY)
-        for start, end, status in intervals(series(DEMO, desk)):
-            ok = status == "supported"
-            rect(tick(start),yy,tick(end) - tick(start),28,TEAL if ok else WARM)
-            label(f"{'Yes' if ok else 'Hold'}  {start}–{end}",(tick(start)+tick(end))/2,yy+18,
-                  "Black",9.5,WHITE if ok else NAVY,"center")
-    label("FIG. 3     /     Minutes from the start. “Yes” means the evidence supports an exclusion.",
-          M,y+119,"Strong",9.5,SLATE)
+        label(str(t),tick(t),y+10,"Strong",9,SLATE,"center")
+        line(tick(t),y+15,tick(t),y+126,RULE,.6)
+    label("MINUTES",M,y+10,"Black",8.5,SLATE)
+    label("TOTAL",R,y+10,"Black",8.5,SLATE,"right")
+    for i,(name,field,positive) in enumerate([("Evidence","record","Yes"),("Desk","desk","Yes"),
+                                             ("Screen","recipient","Clear")]):
+        yy = y+21+i*36
+        label(name,M,yy+17,"Strong",11,NAVY)
+        label(str(sum(r[field] for r in rows)),R,yy+17,"Black",11,TEAL,"right")
+        for start,end,ok in intervals({r["minute"]:r[field] for r in rows}):
+            w = tick(end)-tick(start)
+            rect(tick(start),yy,w,26,TEAL if ok else GRAY)
+            s = f"{positive if ok else 'Hold'}  {start}–{end}"
+            label(s,tick(start)+w/2,yy+16.5,"Strong",fit(s,"Strong",9.8,w-5,8.3),
+                  WHITE if ok else INK,"center")
+    label("Mismatch",M,y+143,"Black",10,COPPER)
+    for a,b,diff in intervals({r["minute"]:r["record"]!=r["recipient"] for r in rows}):
+        if diff:
+            rect(tick(a),y+129,tick(b)-tick(a),20,WARM)
+            label(f"{a}–{b}",(tick(a)+tick(b))/2,y+142.5,"Black",9.5,NAVY,"center")
+    label("FIG. 3    /    The screen is clear too early at 20–29 and still on hold at 40–49.",
+          M,y+168,"Strong",9.5,SLATE)
 
 
-FIGURES = {"comparison": (comparison, 127), "swap": (swap, 161), "timeline": (timeline, 123)}
+def controls(y):
+    rect(M,y,B,28,NAVY)
+    for x, text in [(M+11,"Channel and process"),(M+200,"Clear"),(M+264,"Unsupported"),(M+393,"Waiting")]:
+        label(text,x,y+18,"Black",10,WHITE)
+    for i,(name,case) in enumerate(list(variants(DEMO))[:3]):
+        m = comparison(case)
+        yy = y+28+i*32
+        rect(M,yy,B,32,GRAY if i%2==0 else WHITE)
+        label(name,M+11,yy+20,"Strong",10.8,NAVY)
+        label(f"{m['clear']} min",M+200,yy+20,"Strong",10.6,INK)
+        for x,key,colour in [(M+264,"unsupported",COPPER),(M+393,"waiting",TEAL)]:
+            val = m[key]
+            label(str(val),x,yy+20,"Black",10.8,colour)
+            if val:
+                rect(x+16,yy+12,val*8,8,colour)
+            else:
+                dot(x+17,yy+16,2.5,colour,WHITE)
+    line(M,y+124,R,y+124)
+    label("FIG. 4    /    Minutes on one screen. Unsupported means clear without proof. Waiting is the reverse.",
+          M,y+141,"Strong",9.5,SLATE)
+
+
+FIGURES = {"totals": (totals,132), "swap": (swap,161), "timeline": (timeline,172),
+           "controls": (controls,145)}
+
 
 def table(block, y, f, draw):
     top = y
@@ -239,11 +281,20 @@ def table(block, y, f, draw):
 
 
 def block_height(s, idx, y, f, draw):
-    if s.startswith("<!--"):
-        fn, height = FIGURES[s.split()[1]]
+    if s.startswith("!["):
+        name = s.split("(preview/")[1].split(".png")[0]
+        fn, height = FIGURES[name]
         if draw:
+            CROPS[name] = [C.getPageNumber(), M-8, y-4, B+16, height+8]
             fn(y)
         return height
+    if s.startswith("### DD-"):
+        if draw:
+            head, issued, received = s[4:].split("    /    ")
+            label(head,M,y+11,"Black",12,TEAL)
+            label(issued,R-143,y+11,"Strong",10,INK)
+            label(received,R,y+11,"Strong",10,INK,"right")
+        return 14
     if s.startswith("### "):
         if draw:
             label(s[4:], M, y+11.5, "Black", 13, TEAL)
@@ -296,21 +347,21 @@ def section(n, topic, raw):
 
 def references():
     entries = json.loads((ROOT / "paper/sources.json").read_text(encoding="utf-8"))
-    assert len(entries) == 20
-    for page, start in [(11,0),(12,10)]:
+    assert len(entries) == 24
+    for page, start in [(11,0),(12,12)]:
         frame(page, "Annotated references    /    " + ("1 of 2" if page == 11 else "2 of 2"),
               "Sources and further reading")
         label("Select a title to open its source. The research notes explain the selection and limits.",
               M,146,"Body",10.8,INK)
-        for i, (org,title,loc,link,note,_) in enumerate(entries[start:start+10]):
-            y = 162 + i*60.8
+        for i, (org,title,loc,link,note,_) in enumerate(entries[start:start+12]):
+            y = 155 + i*51.0
             line(M,y,R,y)
-            label(f"{start+i+1:02}",M,y+15,"Black",10,TEAL)
+            label(f"{start+i+1:02}",M,y+12,"Black",10,TEAL)
             x, limit = M+30, B-30
             meta = org + "     /     " + loc.replace("  /  ", "  ·  ")
-            label(meta,x,y+14,"Strong",fit(meta,"Strong",9.3,limit,8.7),SLATE)
-            label(title,x,y+28,"Black",fit(title,"Black",10.35,limit,9.1),TEAL,link=link)
-            h = paragraph(note,x,y+33,limit,"Body",9.5,11.4,INK,True)
+            label(meta,x,y+11,"Strong",fit(meta,"Strong",9.3,limit,8.7),SLATE)
+            label(title,x,y+23,"Black",fit(title,"Black",10.35,limit,9.1),TEAL,link=link)
+            h = paragraph(note,x,y+27,limit,"Body",9.3,10.7,INK,True)
             assert h <= 23, (title,h)
         label("Review method and source comparison",M,779,"Strong",9.4,TEAL,
               link=URL+"/blob/main/RESEARCH.md")
@@ -320,13 +371,16 @@ def references():
 if __name__ == "__main__":
     md = (ROOT / "paper.md").read_text(encoding="utf-8").split("\n---\n")[0]
     sections = md.split("\n## ")[1:]
-    topics = ["Executive brief", "Review of prior work", "Decision criteria", "Collections case",
-              "Evidence over time", "Challenge cases", "Owner and communication",
-              "Third parties and AI", "Field evaluation"]
+    topics = ["Executive brief", "Collections case", "Evidence, decision and delivery",
+              "Control comparison", "Decision criteria", "Correction record",
+              "Supplier assurance", "Tabletop exercise", "Review of prior work"]
     assert len(sections) == len(topics)
     assert list(measures(DEMO).values()) == [40,43,5,2]
+    assert comparison(DEMO)["disagreement"] == 18
     cover()
     for num, (topic, raw) in enumerate(zip(topics,sections),2):
         section(num,topic,raw)
     references()
     C.save()
+    (ROOT / ".build").mkdir(exist_ok=True)
+    (ROOT / ".build/figures.json").write_text(json.dumps(CROPS), encoding="utf-8")

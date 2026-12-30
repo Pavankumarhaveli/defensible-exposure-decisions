@@ -8,11 +8,11 @@ What evidence lets a service owner defend a claim about every eligible deploymen
 
 ## Review method
 
-This targeted review compares 20 public sources selected through December 2026. Searches followed five related questions. What does a supplier exclusion mean? What can a scan miss? What causes a conclusion to expire? Which dependencies belong to a bank’s service? Can an earlier decision be reconstructed after late evidence?
+This targeted review compares 24 public sources selected through December 2026. Searches followed six related questions. What does a supplier exclusion mean? What can a scan miss? What causes a conclusion to expire? Which dependencies belong to a bank’s service? Can an earlier decision be reconstructed after late evidence? When do other people learn of a change?
 
-Search terms included “VEX not affected justification”, “VEX reanalysis”, “continuous cloud certification duration”, “vulnerability risk prioritization white paper”, “reopen vulnerability decision configuration change”, and “bank operational resilience contingency dependency mapping”. Preference went to primary text with an identifiable section, a published method or a concrete example. Product landing pages, duplicated summaries and uncited market statistics were excluded.
+Search terms included “VEX not affected justification”, “VEX reanalysis”, “bitemporal history”, “temporal database concepts valid time”, “continuous cloud certification duration”, “vulnerability risk prioritization white paper”, “reopen vulnerability decision configuration change”, and “bank operational resilience contingency dependency mapping”. Preference went to primary text with an identifiable section, a published method or a concrete example. Product landing pages, duplicated summaries and uncited market statistics were excluded.
 
-Five white papers [6, 9–11, 19] are compared with specifications, technical guidance, a research deliverable, a preprint, a regulatory text and sector publications. Vendor publications describe their own methods. The preprint is exploratory. The supervisory examples are jurisdiction-specific. The EU regulation is the legal text in this set. These sources carry different weights.
+Five white papers [6, 9–11, 19] are compared with specifications, technical guidance, a research deliverable, a preprint, legal texts, work on temporal data and sector publications. Vendor publications describe their own methods. The preprint is exploratory. The supervisory examples are jurisdiction-specific. The EU texts have different scopes from the sector examples. These sources carry different weights.
 
 This is a purposive comparison. It does not establish market prevalence, prove novelty or show that a particular commercial tool lacks a feature. The banking case and all numbers in it were constructed to make one failure observable.
 
@@ -20,11 +20,12 @@ This is a purposive comparison. It does not establish market prevalence, prove n
 
 | Existing work | What it already handles | Remaining decision in the case |
 |---|---|---|
-| VEX and SPDX [1–4] | Reasons, scope, validity, withdrawal and reassessment | Which deployed instance can still inherit that reason? |
+| VEX and SPDX [1–4, 23] | Reasons, scope, validity, withdrawal and reassessment | Which deployed instance can still inherit that reason? |
 | Monitoring and patching [5–8, 17, 20] | Posture, sampling limits, check depth and regression | Did the replacement enter the service before its first observation? |
 | Prioritisation and response [9–11, 19] | Work order, continuity, validation and accepted risk | Which positive or unresolved facts must survive an exception? |
 | Reopening and aggregation [12–13] | Change triggers, resource roll-up and time in state | How long did the evidence gap last, and how long was it visible to the desk? |
-| Banking operations [14–16, 18] | Dependencies, contingency, inventory changes and supplier oversight | Who changes the earlier service statement, under what authority, and who receives the correction? |
+| Banking operations [14–16, 18, 22] | Dependencies, contingency, inventory changes and supplier oversight | Who changes the earlier service statement, under what authority, and who receives the correction? |
+| Temporal data [21, 24] | Effective time, recorded time and differences between observers | Did a recipient still have an outdated statement after the desk withdrew it? |
 
 **The strongest challenge to this paper** comes from Brandefense [12], MEDINA [13] and HKMA [14]. Together they already motivate reopening a decision, aggregating evidence over time and including contingency paths. A proposal merely to expire a finding would add little. The contribution here is a worked, falsifiable combination. Replace a standby while preserving headcount, keep effective time separate from receipt time, and show precisely which minutes must be withdrawn from a prior claim.
 
@@ -32,7 +33,7 @@ This is a purposive comparison. It does not establish market prevalence, prove n
 
 ## Annotated sources
 
-The numbering matches the PDF. The comparison uses the relevant sections or accessible extracts, including the indexed decision table for [12]. Publisher access to full documents may vary. Each entry separates what the source supports from the use proposed here.
+The numbering matches the PDF. The comparison uses the relevant sections or accessible extracts, including indexed material for [1, 11, 12]. Publisher access to full documents may vary. Each entry separates what the source supports from the use proposed here.
 
 ### 01 · VEX working group
 
@@ -193,3 +194,35 @@ The paper separates technical measures from choices about accepting or transferr
 Keeping component records current as software changes is a separate task from managing the collection of records.
 
 **Application.** Make a deployment change invalidate a stale component link even if its service name stays the same.
+
+### 21 · M. Fowler
+
+[Bitemporal History](https://martinfowler.com/articles/bitemporal-history.html) · 2021 · The Two Dimensions and Perspectives for Record Time
+
+An event can take effect before it is recorded. Different parties can learn about it at different times.
+
+**Application.** Use one effective history and separate desk and channel histories. The timing distinction is established prior work.
+
+### 22 · European Commission
+
+[Delegated Regulation (EU) 2024/1774](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1774-20240625) · 2024 · Arts. 4(2)(b), 10(2) and 25(2)(b)–(c)
+
+The provisions address asset records, vulnerability management and continuity testing for entities in scope.
+
+**Application.** Use these provisions to pose questions about evidence and switchovers. The replay and its timing assumptions are independent design choices. Check the applicable legal regime for the entity.
+
+### 23 · OpenVEX
+
+[OpenVEX Specification](https://github.com/openvex/spec/blob/main/OPENVEX-SPEC.md#statement-fields) · v0.2.0 · Statement Fields, Timestamps and Inheritance Flow
+
+A statement may inherit the issue time of its document. That time does not establish local receipt.
+
+**Application.** Preserve the source timestamp. Record the local receipt, deployment change, approval and delivery as distinct events.
+
+### 24 · C. S. Jensen and C. E. Dyreson, eds.
+
+[The Consensus Glossary of Temporal Database Concepts](https://homes.cs.aau.dk/~csj/Papers/Files/1998_jensenCGTDC.pdf#page=4) · 1998 · §§3.1–3.2, pp. 370–371
+
+Valid time and transaction time describe different dimensions of a fact’s history.
+
+**Application.** The case adapts the distinction. Availability to the desk is its own event and can differ from a database write.

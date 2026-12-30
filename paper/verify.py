@@ -20,8 +20,13 @@ for i, page in enumerate(reader.pages, 1):
         obj = item.get_object()
         if obj.get("/A", {}).get("/URI"):
             links.add(obj["/A"]["/URI"])
-    if i == 6:
-        assert "20 + 20 = 40" in text and "25 + 18 = 43" in text
+    if i == 2:
+        assert "40 minutes" in text and "18" in text
+    if i == 4:
+        clean = " ".join(text.split())
+        assert all(s in clean for s in ["20 + 20 = 40", "25 + 18 = 43", "29 + 11 = 40"])
+    if i == 7:
+        assert "DD-017-W" in text and "DD-018" in text
 for org, title, locator, url, note, application in sources:
     assert url in links and url in notes and note in notes and application in notes, title
 print(f"Verified {len(reader.pages)} pages, 12 bookmarks and {len(sources)} source links.")
@@ -45,3 +50,13 @@ for first in range(0,12,4):
                 page.save(previews/"cover.png", optimize=True)
     sheet.save(previews/f"pages-{first+1:02}-{first+4:02}.jpg",quality=88,optimize=True)
 print("Rendered all pages. PDF size",paper.stat().st_size)
+
+# The text edition and repository use the very same figures as the PDF.
+figures = json.loads((build/"figures.json").read_text(encoding="utf-8"))
+assert set(figures) == {"totals", "swap", "timeline", "controls"}
+for name,(page,x,y,w,h) in figures.items():
+    subprocess.run(["pdftoppm", "-f", str(page), "-l", str(page), "-singlefile",
+                    "-r","216", "-x",str(round(3*x)), "-y",str(round(3*y)),
+                    "-W",str(round(3*w)), "-H",str(round(3*h)),
+                    "-png",str(paper), str(previews/name)],check=True)
+    assert (previews/f"{name}.png").stat().st_size > 5000

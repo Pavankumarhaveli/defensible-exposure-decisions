@@ -158,5 +158,37 @@
     "https://www.ncsc.nl/binaries/ncsc/documenten/publicaties/2025/november/03/software-bill-of-materials-sbom-what-why-and-how/123TNOdv_SBOM-EN_V3.pdf#page=24",
     "Keeping component records current as software changes is a separate task from managing the collection of records.",
     "Make a deployment change invalidate a stale component link even if its service name stays the same."
+  ],
+  [
+    "M. Fowler",
+    "Bitemporal History",
+    "2021  /  The Two Dimensions and Perspectives for Record Time",
+    "https://martinfowler.com/articles/bitemporal-history.html",
+    "An event can take effect before it is recorded. Different parties can learn about it at different times.",
+    "Use one effective history and separate desk and channel histories. The timing distinction is established prior work."
+  ],
+  [
+    "European Commission",
+    "Delegated Regulation (EU) 2024/1774",
+    "2024  /  Arts. 4(2)(b), 10(2) and 25(2)(b)–(c)",
+    "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02024R1774-20240625",
+    "The provisions address asset records, vulnerability management and continuity testing for entities in scope.",
+    "Use these provisions to pose questions about evidence and switchovers. The replay and its timing assumptions are independent design choices. Check the applicable legal regime for the entity."
+  ],
+  [
+    "OpenVEX",
+    "OpenVEX Specification",
+    "v0.2.0  /  Statement Fields, Timestamps and Inheritance Flow",
+    "https://github.com/openvex/spec/blob/main/OPENVEX-SPEC.md#statement-fields",
+    "A statement may inherit the issue time of its document. That time does not establish local receipt.",
+    "Preserve the source timestamp. Record the local receipt, deployment change, approval and delivery as distinct events."
+  ],
+  [
+    "C. S. Jensen and C. E. Dyreson, eds.",
+    "The Consensus Glossary of Temporal Database Concepts",
+    "1998  /  §§3.1–3.2, pp. 370–371",
+    "https://homes.cs.aau.dk/~csj/Papers/Files/1998_jensenCGTDC.pdf#page=4",
+    "Valid time and transaction time describe different dimensions of a fact’s history.",
+    "The case adapts the distinction. Availability to the desk is its own event and can differ from a database write."
   ]
 ]
