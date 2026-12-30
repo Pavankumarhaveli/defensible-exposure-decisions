@@ -41,4 +41,19 @@ For reconstructed supported minute set R and recipient clear set C, count C minu
 
 Unknown scope or a positive conflict blocks a service-wide exclusion. When the scope disappears, this example cannot retain a bank’s outstanding incident history. Track that separately. It also omits independent authentication, evidence revocation, probabilistic coverage and sub-minute changes. The supplied notices assume immediate approval on the desk’s status change. A real system needs those controls and a record of decisions actually communicated.
 
-The simple count on page 2 intentionally compares prior assessments on file at minute 25 with current headcount. It is a constructed comparison, unrelated to any vendor’s dashboard or measured bank performance.
+## Check the arithmetic independently
+
+Let **c** be the time from withdrawal issue at 25 to delivery. Let **r** be the time from replacement issue at 42 to delivery. The tests hold all other events fixed and vary both delays independently across 0 to 10 whole minutes.
+
+| Quantity | Expression | Recorded case (c = 4, r = 7) |
+| --- | --- | ---: |
+| Minutes shown clear | (25 + c) + (60 − 42 − r) | 40 |
+| Unsupported minutes | 5 + c | 9 |
+| Waiting minutes | 2 + r | 9 |
+| Total disagreement | 7 + c + r | 18 |
+
+Exactly eight of the 121 constructed delay pairs yield equal totals. They satisfy r = c + 3 for c from 0 to 7. Those pairs disagree for 10 to 24 minutes. The grid is a deterministic check, with no probability assigned to any pair. The expressions assume the notices arrive in order within the hour and the withdrawal reaches the endpoint before E4 becomes effective.
+
+**Earlier historical proof** changes the scope of E4 to begin at 20 while keeping the delivery log fixed. All 60 minutes are then supported, but the endpoint still names R1 for nine minutes after it retired. This distinct identity error is counted only while both records show a positive status.
+
+The simple count on page 3 compares prior assessments on file with the headcount after the replacement. It is a constructed comparison, unrelated to any vendor’s dashboard or measured bank performance.

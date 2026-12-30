@@ -6,19 +6,19 @@ A banking case study in exposure management · @Pavankumarhaveli
 
 ## Both reports say 40 minutes
 
-At minute 27, the collections duty manager needs a line for the payments director. The latest bulletin on screen says the service is clear. The exposure team withdrew that conclusion two minutes ago. Which answer can the director use?
+At minute 27, the collections duty manager must tell the payments director whether a vulnerability affects direct debits. The latest bulletin says the service is clear. The exposure team withdrew that conclusion two minutes ago. Which answer can the director use?
 
 ![Forty supported minutes and forty minutes showing clear disagree for eighteen minutes.](preview/totals.png)
 
 ### The answer at minute 27
 
-> “We verified the two live workers. A new recovery system became eligible at minute 20. We are checking that system and cannot yet extend the conclusion to the full service. Our next update is due by minute 45.”
+> “We ruled out F-17 on both live systems. The standby changed at minute 20. We are still checking its replacement, so we cannot rule out F-17 for the whole service. Our next update is due by minute 45.”
 
 ### What the totals conceal
 
 The evidence supports a clearance for 40 minutes of this fictional hour. The duty manager’s screen also displays a clearance for 40 minutes. For nine minutes the screen runs ahead of the evidence. For another nine it lags behind. The totals agree even though the answer differs for 30% of the hour.
 
-A dashboard can count assessments correctly while a decision reaches the wrong moment. Ask which systems could have processed the payment, which evidence applied then and which statement the decision maker had received.
+An auditor who checks only the hourly totals will miss the director’s problem at minute 27. To reconstruct that decision, identify which systems could process payments, what the evidence covered and which bulletin was on screen.
 
 ### The control to test
 
@@ -50,11 +50,11 @@ The evidence history reconstructs the hour using all available records. The desk
 
 ### Where the nine unsupported minutes came from
 
-The standby changed at 20. Its replacement appeared at the desk at 25, when the owner issued a withdrawal. The duty manager’s channel received that withdrawal at 29. Five minutes elapsed before discovery and four more before delivery.
+The standby changed at 20. The desk learned of the swap at 25 and the owner issued a withdrawal. The duty manager’s channel received that withdrawal at 29. Five minutes elapsed before discovery and four more before delivery.
 
 ### Why the screen waited nine minutes to resume
 
-E4 covers R2 from minute 40. The desk received it at 42 and the owner issued a new statement immediately. The channel received it at 49. Two minutes elapsed before evidence arrived and seven more before delivery.
+A new assessment, E4, covers R2 from minute 40. The desk received it at 42 and the owner issued a new statement immediately. The channel received it at 49. Two minutes elapsed before evidence arrived and seven more before delivery.
 
 Each interval includes its start and excludes its end. The desk counts 25 + 18 = 43 supported minutes. The screen shows clear for 29 + 11 = 40. The complete record supports 20 + 20 = 40.
 
@@ -68,11 +68,11 @@ Keep the same evidence and vary how the bank handles change. The three rows belo
 
 ### Why faster delivery has a limit
 
-Immediate delivery removes four minutes of stale reassurance. The desk still needs five minutes to discover the change. In the third row, operations invalidates the old statement as part of making R2 eligible. The endpoint reflects that hold immediately. It still waits two minutes for E4 to reach the desk.
+Immediate delivery removes four minutes of stale reassurance. The desk still needs five minutes to discover the change. In the third row, operations invalidates the old statement as part of making R2 eligible. The endpoint reflects that hold immediately. It still waits two minutes for E4 to reach the desk. A live status page could check the current roster revision before showing a clearance. A forwarded email cannot do that.
 
 ### A result that survives different timings
 
-The example deliberately uses equal totals. The replay also tries every pair of whole-minute delivery delays from zero to ten. Across 121 combinations, unsupported time equals five minutes plus the withdrawal delay. Waiting time equals two plus the replacement delay. These checks exercise arithmetic under fixed assumptions. They give no estimate of delays in a real bank.
+The replay varies the delivery delay for each notice independently from zero to ten whole minutes. Eight of the 121 pairs give identical totals. In those eight cases, the reports disagree for 10 to 24 minutes. The grid tests the arithmetic under fixed assumptions. It gives no estimate of delays in a real bank.
 
 ### When even the status comparison fails
 
@@ -94,7 +94,7 @@ At each change boundary, list the eligible members and cross off only those with
 
 ### What blocks the statement
 
-If A is affected and R2 is unknown, act on A and keep R2 open. If the roster itself is disputed, preserve the positive observation and escalate its membership for confirmation. A duplicate assessment adds no vote. A verified fix belongs in the record as a fix. A risk exception changes who accepts a delay.
+If A is affected and R2 is unknown, act on A and keep R2 open. If the roster itself is disputed, preserve the positive observation and escalate its membership for confirmation. Repeated copies of the same assessment add no evidence. Record a verified fix separately. Accepting a delay leaves the underlying software state unchanged.
 
 > End reliance at the first relevant change, expired premise, evidence withdrawal or lost feed. Two clean snapshots cannot establish continuous coverage if the intervening history is missing.
 
@@ -118,9 +118,9 @@ The service owner keeps the original approval and links each subsequent notice t
 
 Report 40 minutes supported, 20 unresolved and nine during which an obsolete clearance remained on the recipient’s screen. The nine fall within the unresolved period. Adding them together would double-count time. At minute 60 the evidence expires. Obtain fresh evidence before extending the statement.
 
-Log approval, dispatch, delivery and acknowledgement separately for each channel. If delivery fails, use the agreed escalation route and retain the unresolved recipient in the record.
+The owner issued DD-018 before the promised update at 45, but the channel delivered it four minutes late. If a deadline depends on receipt, confirm delivery or use the fallback contact. Record approval, dispatch, delivery and acknowledgement separately.
 
-## A supplier changes the boundary
+## Does the supplier cover recovery?
 
 A fictional bank buys a managed document service. The provider can transfer work to a second region. The bank receives the following response to its request for an F-17 assessment.
 
@@ -130,7 +130,7 @@ A fictional bank buys a managed document service. The provider can transfer work
 
 Nothing in that response connects the standby region to release 8. The bank also needs to confirm that T4 uses the standard configuration. Ask the provider which releases and settings would process T4 after an emergency transfer, what evidence covers them, and how a change would reach the bank [18].
 
-The supplier owner can seek assurance at the tenant and service boundary where policy permits. Access to every underlying host may be unnecessary. Record the provider’s scope, effective period and limitations. Keep any decision to continue using the service in a separate risk record.
+The service owner can record a narrower conclusion. “The provider covers the standard primary release. T4’s configuration and recovery coverage remain unverified.” Where policy permits, evidence at the tenant boundary may suffice. Document any decision to continue service separately.
 
 ### A precise task for an AI assistant
 
@@ -161,7 +161,7 @@ Run the existing process and the proposed hold in parallel during a planned exer
 
 ## What prior work already explains
 
-The contribution is a practical test of a service statement. It combines established ideas about evidence, change and time, then asks what a decision maker would have seen at a particular minute.
+Several sources already explain why a conclusion can expire. The test here asks a further question. Would the person responsible for a payment still have seen that conclusion after it expired?
 
 ### The reason must travel with the product
 
@@ -177,7 +177,7 @@ Brandefense describes reopening a decision [12]. MEDINA aggregates assessments o
 
 Temporal database research distinguishes when a fact holds from when it is recorded [24]. Fowler explains why observers may learn at different times [21]. The case applies those ideas to the desk and one recipient. Receipt can differ from a database timestamp.
 
-> This targeted comparison covers 24 sources, including five white papers. It cannot establish market prevalence or a claim of first invention. The linked research notes document selection, extracts and limitations.
+> This targeted comparison covers 24 sources, including five white papers. It does not establish how widely banks apply this approach. The linked research notes document selection, extracts and limitations.
 
 ---
 

@@ -1,4 +1,5 @@
 """Check the published PDF and make small, readable four-page contact sheets."""
+import csv
 import json
 import subprocess
 from pathlib import Path
@@ -25,6 +26,8 @@ for i, page in enumerate(reader.pages, 1):
     if i == 4:
         clean = " ".join(text.split())
         assert all(s in clean for s in ["20 + 20 = 40", "25 + 18 = 43", "29 + 11 = 40"])
+    if i == 5:
+        assert "10 to 24 minutes" in " ".join(text.split())
     if i == 7:
         assert "DD-017-W" in text and "DD-018" in text
 for org, title, locator, url, note, application in sources:
@@ -60,3 +63,11 @@ for name,(page,x,y,w,h) in figures.items():
                     "-W",str(round(3*w)), "-H",str(round(3*h)),
                     "-png",str(paper), str(previews/name)],check=True)
     assert (previews/f"{name}.png").stat().st_size > 5000
+
+with Path("case/minutes.csv").open(encoding="utf-8",newline="") as stream:
+    rows = list(csv.DictReader(stream))
+assert [int(row["minute"]) for row in rows] == list(range(60))
+for key, total in (("record",40),("desk",43),("recipient",40)):
+    assert sum(r[key] == "True" for r in rows) == total
+assert sum(r["record"] != r["recipient"] for r in rows) == 18
+print("Verified the 60-row ledger and the three timelines.")

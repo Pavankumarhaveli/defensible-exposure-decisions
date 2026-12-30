@@ -150,6 +150,7 @@ class CollectionsCase(unittest.TestCase):
 
     def test_all_121_delivery_delay_pairs(self):
         # Independent arithmetic oracle with two delivery delays from 0 to 10.
+        matching_totals = []
         for correction, replacement in product(range(11), repeat=2):
             self.data["bulletins"][1]["delivered"] = 25 + correction
             self.data["bulletins"][2]["delivered"] = 42 + replacement
@@ -158,6 +159,9 @@ class CollectionsCase(unittest.TestCase):
             self.assertEqual(m["waiting"], 2 + replacement)
             self.assertEqual(m["clear"], 43 + correction - replacement)
             self.assertEqual(m["disagreement"], 7 + correction + replacement)
+            if m["clear"] == 40:
+                matching_totals.append(m["disagreement"])
+        self.assertEqual(matching_totals, [10, 12, 14, 16, 18, 20, 22, 24])
 
     def test_publication_records_have_valid_order_and_membership(self):
         for notice in self.data["bulletins"]:

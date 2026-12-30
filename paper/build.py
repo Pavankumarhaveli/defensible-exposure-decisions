@@ -125,7 +125,7 @@ def cover():
     for i, (key, name) in enumerate([("record","EVIDENCE"),("recipient","RECIPIENT")]):
         yy = 477 + i*69
         label(name, M, yy-13, "Black", 9, MINT)
-        label("40 MIN", R, yy-13, "Strong", 9, WHITE, "right")
+        label(f"{sum(r[key] for r in rows)} MIN", R, yy-13, "Strong", 9, WHITE, "right")
         for a,b,yes in intervals({r["minute"]: r[key] for r in rows}):
             x, end = M+B*a/60, M+B*b/60
             line(x, yy, end, yy, MINT if yes else "#6A8996", 3.2 if yes else 1.2, not yes)
@@ -155,7 +155,13 @@ def frame(n, topic, title):
     label(topic.upper(), M+24, 80, "Black", 9, TEAL)
     label(title, M-1, 120, "Title", fit(title, "Title", 30.5, B), NAVY)
     line(M, 789, R, 789)
-    label("Pavankumarhaveli    /    Research and case files", M, 810, "Strong", 9, TEAL, link=URL)
+    target = {4: ("Inspect all 60 minutes", "case/minutes.csv"),
+              5: ("Reproduce the comparison", "case/README.md"),
+              7: ("Use the decision record", "decision-record.md"),
+              9: ("Open the facilitator guide", "exercise.md"),
+              10: ("Read the research notes", "RESEARCH.md")}.get(n)
+    name, link = ("Research and case files", URL) if not target else (target[0], URL+"/blob/main/"+target[1])
+    label("Pavankumarhaveli    /    " + name, M, 810, "Strong", 9, TEAL, link=link)
     label(f"{n:02}    /    12", R, 810, "Black", 9, SLATE, "right")
 
 
@@ -167,8 +173,8 @@ def totals(y):
     rec = measures(DEMO)["reconstructed_support"]
     w = B/3
     for i, (amount, head, desc) in enumerate([
-            (rec, "RECONSTRUCTED", "Evidence supports"),
-            (stats["clear"], "DELIVERED", "Screen shows clear"),
+            (rec, "RECONSTRUCTED", "Supported by evidence"),
+            (stats["clear"], "DELIVERED", "Clearance on screen"),
             (stats["disagreement"], "DISAGREEMENT", "Different answers")]):
         x = M+i*w
         rect(x,y,w+.1,111,[NAVY,"#164456",WARM][i])
@@ -202,7 +208,7 @@ def swap(y):
 def timeline(y):
     rows = list(trace(DEMO))
     x = M + 89
-    span = B - 125
+    span = B - 140
     def tick(t):
         return x + span * t/60
     for t in range(0,61,10):
@@ -210,7 +216,7 @@ def timeline(y):
         line(tick(t),y+15,tick(t),y+126,RULE,.6)
     label("MINUTES",M,y+10,"Black",8.5,SLATE)
     label("TOTAL",R,y+10,"Black",8.5,SLATE,"right")
-    for i,(name,field,positive) in enumerate([("Evidence","record","Yes"),("Desk","desk","Yes"),
+    for i,(name,field,positive) in enumerate([("Evidence","record","Supported"),("Desk","desk","Supported"),
                                              ("Screen","recipient","Clear")]):
         yy = y+21+i*36
         label(name,M,yy+17,"Strong",11,NAVY)

@@ -40,8 +40,24 @@ One row per deployment and interval. For a managed service, identify the agreed 
 | --- | --- | --- | --- | --- | --- |
 | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
 
-## Example for the fictional case
+## Delivery log
 
-**DD-017** covered A, B and standby R1 for F-17. At minute 25 the duty desk learned that R2 became eligible at minute 20. The owner withdrew the earlier claim from minute 20 and asked recovery operations for evidence by minute 45. The original recipients received a correction.
+Write one line per recipient and bulletin version. Keep the source event, approval, dispatch, delivery and acknowledgement times separately, including the time zone. Record failures and the person responsible for the fallback contact.
 
-**DD-018** was issued at minute 42. E1, E2 and E4 support the eligible population from minute 40 until minute 60, conditional on continued eligibility, loader policy, valid evidence and feed health. The 20 minutes before E4 remain unresolved. This is an illustrative authorisation record. The replay computes eligibility for a statement and cannot approve or send one.
+| Version | Endpoint | Approved | Dispatched | Delivered | Acknowledged | Fallback action and owner |
+| --- | --- | --- | --- | --- | --- | --- |
+| [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+
+## Worked example for the collections duty manager
+
+| Version | What changed | Issued | Delivered | Acknowledged |
+| --- | --- | ---: | ---: | --- |
+| DD-017 | E1–E3 cover A, B and R1 from minute 0. | 0 | 0 | Unknown |
+| DD-017-W | CH-02 shows R2 replaced R1 at 20. The desk learned of it at 25. Withdraw from 20. | 25 | 29 | Unknown |
+| DD-018 | E1, E2 and E4 support A, B and R2 from 40 until 60. | 42 | 49 | Unknown |
+
+The owner asks the recovery lead for evidence by minute 45. A correction sent at 25 remains undelivered at 27. Use the agreed fallback contact when an immediate decision depends on it. The exercise records only the original channel and makes no assumption about the outcome of a fallback call.
+
+The service record has a 20-minute gap from 20 to 40. The screen displays an unsupported clearance during the first nine minutes of that gap. It remains on hold for nine minutes after support resumes. Preserve both the gap and the delivery history.
+
+In this fixture, the owner approves and dispatches each bulletin at its issue time. The replay reads these illustrative records. It cannot approve a decision, dispatch a message or infer that anyone read it.
