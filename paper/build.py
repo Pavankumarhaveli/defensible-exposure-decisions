@@ -1,6 +1,5 @@
 """Typeset the Markdown paper, draw figures from the replay and render annotated sources."""
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -17,11 +16,11 @@ from replay import DEMO, at, intervals, measures, series
 URL = "https://github.com/Pavankumarhaveli/defensible-exposure-decisions"
 FONT = Path("/usr/share/fonts/truetype")
 for family, file in [
-    ("Body", "lato/Lato-Regular.ttf"), ("Strong", "lato/Lato-Bold.ttf"),
-    ("Black", "lato/Lato-Heavy.ttf"), ("Title", "liberation2/LiberationSerif-Regular.ttf"),
-    ("Accent", "liberation2/LiberationSerif-Italic.ttf"),
+    ("Body", "Lato-Regular.ttf"), ("Strong", "Lato-Bold.ttf"),
+    ("Black", "Lato-Heavy.ttf"), ("Title", "LiberationSerif-Regular.ttf"),
+    ("Accent", "LiberationSerif-Italic.ttf"),
 ]:
-    pdfmetrics.registerFont(TTFont(family, str(FONT / file)))
+    pdfmetrics.registerFont(TTFont(family, str(next(FONT.rglob(file)))))
 
 W, H = A4
 M = 48
