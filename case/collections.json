@@ -1,0 +1,74 @@
+{
+  "service": "Direct debit collections",
+  "condition": "F-17",
+  "window": [
+    0,
+    60
+  ],
+  "roster": [
+    {
+      "effective": 0,
+      "received": 0,
+      "until": 60,
+      "complete": true,
+      "eligible": [
+        "A@7/c1",
+        "B@7/c1",
+        "R1@7/c1"
+      ]
+    },
+    {
+      "effective": 20,
+      "received": 25,
+      "until": 60,
+      "complete": true,
+      "eligible": [
+        "A@7/c1",
+        "B@7/c1",
+        "R2@8/c2"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "E1",
+      "key": "A@7/c1",
+      "condition": "F-17",
+      "state": "excluded",
+      "effective": 0,
+      "received": 0,
+      "until": 60,
+      "reason": "Verified image manifest excludes the optional parser and the loader is sealed."
+    },
+    {
+      "evidence_id": "E2",
+      "key": "B@7/c1",
+      "condition": "F-17",
+      "state": "excluded",
+      "effective": 0,
+      "received": 0,
+      "until": 60,
+      "reason": "Verified image manifest excludes the optional parser and the loader is sealed."
+    },
+    {
+      "evidence_id": "E3",
+      "key": "R1@7/c1",
+      "condition": "F-17",
+      "state": "excluded",
+      "effective": 0,
+      "received": 0,
+      "until": 60,
+      "reason": "Verified image manifest excludes the optional parser and the loader is sealed."
+    },
+    {
+      "evidence_id": "E4",
+      "key": "R2@8/c2",
+      "condition": "F-17",
+      "state": "excluded",
+      "effective": 40,
+      "received": 42,
+      "until": 60,
+      "reason": "Verified image manifest excludes the optional parser and the loader is sealed."
+    }
+  ]
+}
