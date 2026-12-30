@@ -1,11 +1,12 @@
-name: Verify the case
+name: Build and verify the white paper
 on:
   push:
     branches: [main]
 permissions:
-  contents: read
+  contents: write
 jobs:
-  check:
+  publish:
+    if: github.repository == 'Pavankumarhaveli/defensible-exposure-decisions'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
@@ -19,3 +20,23 @@ jobs:
         run: |
           python -m unittest discover -s case -v
           python case/replay.py
+      - name: Install the publication tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-lato fonts-liberation2 poppler-utils
+          python -m pip install -r paper/requirements.txt
+      - name: Typeset the PDF
+        run: python paper/build.py
+      - name: Check page content, references and previews
+        run: python paper/verify.py
+      - name: Publish verified pages on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- beyond-vulnerability-scanning.pdf preview/cover.png preview/pages-*.jpg
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Publish verified white paper and page previews"
+          gh auth setup-git
+          git push origin HEAD:main
